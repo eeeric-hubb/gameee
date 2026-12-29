@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>可以原諒我嗎？</title>
+<meta name="claude:search" content="一個手機上玩的道歉小頁面。畫面問「可以原諒我嗎？」，有「原諒」和「不原諒」兩個按鈕；不原諒的按鈕一碰就會飛走，按下原諒就會跳出滿版飄落的可愛花花和一句最愛妳了。粉色系、可愛風格的告白／道歉小遊戲。">
+<style>
+:root{--bg1:#ffe3ec;--bg2:#fff4e0;--ink:#5a2a3c;--pink:#ff5c8a;--pink-d:#e63e70;--card:#ffffffcc;--mute:#a0707f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ask{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#face{font-size:96px;line-height:1;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+#ask h1{font-size:30px;margin:18px 0 6px;letter-spacing:1px}
+#hint{min-height:1.6em;font-size:16px;color:var(--mute);margin:0 0 34px}
+#row{display:flex;gap:22px;align-items:center;justify-content:center;min-height:70px}
+#yes{background:var(--pink);color:#fff;font-weight:700;font-size:20px;padding:14px 34px;border-radius:999px;
+  box-shadow:0 6px 0 var(--pink-d),0 12px 24px #ff5c8a55;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#yes:active{box-shadow:0 2px 0 var(--pink-d)}
+#no{background:#fff;color:var(--mute);font-size:18px;padding:12px 24px;border-radius:999px;box-shadow:0 4px 14px #0000001a;
+  transition:left .28s cubic-bezier(.2,1.4,.4,1),top .28s cubic-bezier(.2,1.4,.4,1),transform .28s;z-index:5;white-space:nowrap}
+</style>
+<main id="ask">
+  <div id="face">🥺</div>
+  <h1>對不起嘛…<br>可以原諒我嗎？</h1>
+  <p id="hint">我真的知道錯了</p>
+  <div id="row">
+    <button id="yes">原諒 ❤️</button>
+    <button id="no">不原諒</button>
+  </div>
+</main>
+
+<style>
+#love{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;
+  background:linear-gradient(160deg,#ffd1e0,#fff0c9)}
+#love.on{display:flex}
+#bouquet{font-size:120px;line-height:1;animation:pop .7s cubic-bezier(.3,1.7,.5,1) both,sway 2.4s ease-in-out .7s infinite}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+@keyframes sway{50%{transform:rotate(6deg) scale(1.05)}}
+#love h2{font-size:38px;margin:20px 0 8px;color:var(--pink-d);animation:pop .7s .25s cubic-bezier(.3,1.7,.5,1) both}
+#love p{font-size:18px;margin:0;animation:pop .7s .45s cubic-bezier(.3,1.7,.5,1) both}
+.petal{position:fixed;top:-60px;pointer-events:none;animation:fall linear forwards;will-change:transform}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style>
+<section id="love" aria-live="polite">
+  <div id="bouquet">💐</div>
+  <h2>最愛妳了 ❤️</h2>
+  <p>謝謝妳原諒我，這些花花都給妳 🌷🌸🌼</p>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const no=$('no'),yes=$('yes'),hint=$('hint'),face=$('face');
+const lines=['欸？按不到耶 😝','再想一下嘛～','不可以按這個啦！','它自己跑掉了，不關我的事','選旁邊那個粉紅色的好不好 🥹','我會乖乖的，真的！','妳抓不到它的 🏃','拜託拜託拜託 🙏'];
+let dodges=0;
+
+function flee(e){
+  if(e){e.preventDefault();e.stopPropagation()}
+  const w=innerWidth,h=innerHeight,b=no.getBoundingClientRect(),y=yes.getBoundingClientRect(),m=12;
+  if(no.style.position!=='fixed'){ // 第一次：先固定在原位，下一幀再飛
+    no.style.position='fixed';no.style.left=b.left+'px';no.style.top=b.top+'px';no.getBoundingClientRect();
+  }
+  let x=0,t=0;
+  for(let i=0;i<30;i++){
+    x=m+Math.random()*(w-b.width-2*m);
+    t=m+Math.random()*(h-b.height-2*m);
+    const hitYes=x<y.right+20&&x+b.width>y.left-20&&t<y.bottom+20&&t+b.height>y.top-20;
+    const far=Math.hypot(x-b.left,t-b.top)>120;
+    if(!hitYes&&far)break;
+  }
+  no.style.left=x+'px';no.style.top=t+'px';
+  no.style.transform='rotate('+(Math.random()*30-15)+'deg)';
+  hint.textContent=lines[dodges%lines.length];
+  dodges++;
+  yes.style.transform='scale('+Math.min(1+dodges*0.08,1.7)+')';
+  face.textContent=dodges>5?'😭':'🥺';
+}
+['pointerdown','pointerenter','touchstart','click'].forEach(ev=>no.addEventListener(ev,flee,{passive:false}));
+no.addEventListener('focus',()=>no.blur());
+
+const flowers=['🌸','🌷','🌼','🌺','💐','🌹','💖','🌻'];
+function petal(){
+  const s=document.createElement('span');s.className='petal';
+  s.textContent=flowers[Math.random()*flowers.length|0];
+  s.style.left=Math.random()*96+'vw';
+  s.style.fontSize=(22+Math.random()*26)+'px';
+  s.style.animationDuration=(3.5+Math.random()*3.5)+'s';
+  document.body.appendChild(s);
+  s.addEventListener('animationend',()=>s.remove());
+  setTimeout(()=>s.remove(),8000);
+}
+let rain=null;
+function forgive(){
+  $('ask').style.display='none';no.style.display='none';
+  $('love').classList.add('on');
+  for(let i=0;i<24;i++)setTimeout(petal,i*70);
+  if(!rain)rain=setInterval(petal,260);
+}
+yes.addEventListener('click',forgive);
+$('love').addEventListener('pointerdown',()=>{for(let i=0;i<8;i++)setTimeout(petal,i*40)});
+
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({forgiven:$('love').classList.contains('on')}));
+const start=d=>{if(d&&d.forgiven)forgive()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+</script>
+</body>
+</html>
